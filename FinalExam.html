@@ -18220,8 +18220,6 @@ if (typeof EXAM_TEXT_TRANSLATIONS !== 'undefined') {
 })();
 </script>
 
-</body>
-</html>
 <script>
 (function () {
   if (typeof EXAM_TEXT_TRANSLATIONS === 'undefined') return;
@@ -18265,3 +18263,232 @@ if (typeof EXAM_TEXT_TRANSLATIONS !== 'undefined') {
   if (typeof window.applyExamDisplayLanguage === 'function') window.applyExamDisplayLanguage();
 })();
 </script>
+
+<script id="p1-touch-native-numeric-keyboard-final-fix">
+/*
+ * P1 numeric input final controller.
+ * On touch devices (especially iPadOS in desktop-site mode), year/month/date
+ * fields always use the OS numeric keyboard. This final controller runs after
+ * legacy keypad patches so readonly/inputmode=none cannot silently win.
+ * Zodiac, weekday and location answers remain text inputs.
+ */
+(function () {
+  'use strict';
+
+  var INPUT_ID = 'p1-answer-input';
+  var scheduled = false;
+  var observer = null;
+
+  function getState() {
+    try {
+      if (typeof window.__getCognitiveExamState === 'function') {
+        return window.__getCognitiveExamState();
+      }
+    } catch (error) {}
+    try {
+      if (window.examState) return window.examState;
+    } catch (error) {}
+    try {
+      if (typeof examState !== 'undefined') return examState;
+    } catch (error) {}
+    return null;
+  }
+
+  function isTouchDevice() {
+    var nav = window.navigator || {};
+    var ua = String(nav.userAgent || '');
+    var platform = String(nav.platform || '');
+    var points = Number(nav.maxTouchPoints || nav.msMaxTouchPoints || 0);
+    var appleMobile = /iPhone|iPad|iPod/i.test(ua) || /iPad/i.test(platform) ||
+      ((/Macintosh|MacIntel/i.test(ua + ' ' + platform)) && points > 0);
+    var android = /Android/i.test(ua);
+    var coarsePointer = false;
+    try {
+      coarsePointer = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    } catch (error) {}
+    var touchEvents = ('ontouchstart' in window) || points > 0;
+    // Prefer native keypad on phones/tablets and any primary coarse-touch device.
+    return appleMobile || android || (touchEvents && coarsePointer);
+  }
+
+  function getNumericQuestion() {
+    var state = getState();
+    if (!state || !state.p1 || !Array.isArray(state.p1.questions)) return null;
+    var q = state.p1.questions[state.p1.currentIndex];
+    if (!q) return null;
+    var mode = state.p1.currentMode || '';
+
+    if (q.type === 'q1' && mode === 'roc') {
+      return { kind: 'year', maxDigits: 3 };
+    }
+    if (q.type === 'q1' && mode === 'western') {
+      return { kind: 'year', maxDigits: 4 };
+    }
+    if (q.type === 'q2' && (mode === 'solar' || mode === 'lunar')) {
+      return { kind: 'month', maxDigits: 2 };
+    }
+    if (q.type === 'q3' && (mode === 'solar' || mode === 'lunar')) {
+      return { kind: 'date', maxDigits: 2 };
+    }
+    return null;
+  }
+
+  function hideLegacyWebKeypad() {
+    var panel = document.getElementById('p1-number-pad-floating-panel');
+    if (panel) {
+      panel.hidden = true;
+      panel.style.display = 'none';
+      panel.setAttribute('aria-hidden', 'true');
+    }
+    var columns = document.querySelectorAll('#step-p1 .p1-keypad-column');
+    Array.prototype.forEach.call(columns, function (column) {
+      column.hidden = true;
+      column.style.display = 'none';
+      column.setAttribute('aria-hidden', 'true');
+    });
+    var control = document.getElementById('p1-answer-control');
+    if (control) {
+      Array.prototype.forEach.call(control.querySelectorAll(
+        '.number-pad-grid, .number-pad-actions, .number-pad-help'
+      ), function (node) {
+        node.hidden = true;
+        node.style.display = 'none';
+        node.setAttribute('aria-hidden', 'true');
+      });
+    }
+    var input = document.getElementById(INPUT_ID);
+    if (input) input.setAttribute('aria-expanded', 'false');
+  }
+
+  function applyNativeNumericKeyboard() {
+    if (!isTouchDevice()) return false;
+    var config = getNumericQuestion();
+    if (!config) return false;
+
+    var input = document.getElementById(INPUT_ID);
+    if (!input || !input.isConnected) return false;
+
+    // Do not use readonly or inputmode=none: iPadOS then shows a caret/edit menu
+    // but suppresses the on-screen keyboard. inputmode=numeric requests digits only.
+    if (input.disabled) input.disabled = false;
+    if (input.readOnly) input.readOnly = false;
+    if (input.hasAttribute('readonly')) input.removeAttribute('readonly');
+    if (String(input.type || '').toLowerCase() !== 'text') input.type = 'text';
+    if (input.inputMode !== 'numeric') input.inputMode = 'numeric';
+    if (input.getAttribute('inputmode') !== 'numeric') input.setAttribute('inputmode', 'numeric');
+    if (input.getAttribute('pattern') !== '[0-9]*') input.setAttribute('pattern', '[0-9]*');
+    if (input.maxLength !== config.maxDigits) input.maxLength = config.maxDigits;
+    if (input.getAttribute('enterkeyhint') !== 'done') input.setAttribute('enterkeyhint', 'done');
+    if (input.getAttribute('autocomplete') !== 'off') input.setAttribute('autocomplete', 'off');
+    if (input.getAttribute('autocapitalize') !== 'off') input.setAttribute('autocapitalize', 'off');
+    if (input.spellcheck !== false) input.spellcheck = false;
+    input.removeAttribute('aria-haspopup');
+    input.setAttribute('aria-expanded', 'false');
+
+    hideLegacyWebKeypad();
+    return true;
+  }
+
+  function scheduleApply() {
+    if (scheduled) return;
+    scheduled = true;
+    var run = function () {
+      scheduled = false;
+      applyNativeNumericKeyboard();
+    };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(run);
+    else window.setTimeout(run, 16);
+  }
+
+  function wrapAfter(name) {
+    var original = window[name];
+    if (typeof original !== 'function' || original.__p1NativeNumericWrapped) return;
+    var wrapped = function () {
+      var result = original.apply(this, arguments);
+      // Apply synchronously before the next user tap, not only after a delayed observer.
+      applyNativeNumericKeyboard();
+      scheduleApply();
+      return result;
+    };
+    wrapped.__p1NativeNumericWrapped = true;
+    window[name] = wrapped;
+  }
+
+  ['setP1Q1Mode', 'setP1Q2Mode', 'setP1Q3Mode', 'renderP1Question'].forEach(wrapAfter);
+
+  if (typeof window.showStep === 'function' && !window.showStep.__p1NativeNumericWrapped) {
+    var originalShowStep = window.showStep;
+    var wrappedShowStep = function (stepId) {
+      var result = originalShowStep.apply(this, arguments);
+      if (stepId === 'step-p1') {
+        applyNativeNumericKeyboard();
+        scheduleApply();
+      }
+      return result;
+    };
+    wrappedShowStep.__p1NativeNumericWrapped = true;
+    window.showStep = wrappedShowStep;
+  }
+
+  function isNumericInputTarget(target) {
+    return !!(target && target.id === INPUT_ID && getNumericQuestion() && isTouchDevice());
+  }
+
+  // Capture before iPadOS performs its default focus action, so the numeric
+  // input mode is already in place when the software keyboard is requested.
+  document.addEventListener('pointerdown', function (event) {
+    if (isNumericInputTarget(event.target)) applyNativeNumericKeyboard();
+  }, true);
+  document.addEventListener('touchstart', function (event) {
+    if (isNumericInputTarget(event.target)) applyNativeNumericKeyboard();
+  }, { capture: true, passive: true });
+  document.addEventListener('focusin', function (event) {
+    if (isNumericInputTarget(event.target)) applyNativeNumericKeyboard();
+  }, true);
+  document.addEventListener('click', function (event) {
+    if (!isNumericInputTarget(event.target)) return;
+    applyNativeNumericKeyboard();
+    // Older keypad managers may misclassify iPadOS desktop-site mode and open
+    // their off-screen custom keypad. Hide that duplicate after their click handler.
+    window.setTimeout(hideLegacyWebKeypad, 0);
+  }, true);
+
+  // Re-assert only when a legacy renderer changes the input mode/readonly state
+  // or replaces keypad nodes. The guarded setter above prevents observer loops.
+  var step = document.getElementById('step-p1');
+  if (step && window.MutationObserver) {
+    observer = new MutationObserver(function (records) {
+      var relevant = records.some(function (record) {
+        if (record.type === 'attributes') return record.target && record.target.id === INPUT_ID;
+        if (record.type === 'childList') return true;
+        return false;
+      });
+      if (relevant) scheduleApply();
+    });
+    observer.observe(step, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['readonly', 'disabled', 'inputmode', 'type', 'pattern', 'maxlength']
+    });
+  }
+
+  // Initial state and orientation changes. No automatic focus: the keyboard
+  // opens only in response to the user's own tap on the answer field.
+  applyNativeNumericKeyboard();
+  document.addEventListener('DOMContentLoaded', function () {
+    applyNativeNumericKeyboard();
+    scheduleApply();
+  });
+  window.addEventListener('resize', scheduleApply, { passive: true });
+  window.addEventListener('orientationchange', function () {
+    window.setTimeout(function () {
+      applyNativeNumericKeyboard();
+      scheduleApply();
+    }, 80);
+  });
+})();
+</script>
+
+</body>
+</html>
