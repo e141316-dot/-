@@ -4169,7 +4169,11 @@ function showCustomAlert(message, titleText){
   var fallbackButton = '好的，我知道了';
   if (title) title.textContent = typeof translateExamDisplayText === 'function'
     ? translateExamDisplayText(fallbackTitle) : fallbackTitle;
-  if (body) body.textContent = String(message == null ? '' : message);
+  if (body) {
+    var alertMessage = String(message == null ? '' : message);
+    body.textContent = typeof translateExamDisplayText === 'function'
+      ? translateExamDisplayText(alertMessage) : alertMessage;
+  }
   if (button) {
     button.textContent = typeof translateExamDisplayText === 'function'
       ? translateExamDisplayText(fallbackButton) : fallbackButton;
@@ -5105,7 +5109,7 @@ function translateExamDisplayText(value) {
   if ((m = trimmed.match(/^三項測驗中，目前有\s*(\d+)\s*項達到通過標準。$/))) return index === 0 ? 'Currently, ' + m[1] + ' of the three assessments meet the passing standard.' : index === 1 ? '3項目のうち、現在' + m[1] + '項目が合格基準に達しています。' : '세 가지 검사 중 현재 ' + m[1] + '개 항목이 통과 기준을 충족합니다.';
   if ((m = trimmed.match(/^時鐘總分：\s*(\d+)\s*\/\s*7$/))) return index === 0 ? 'Clock total score: ' + m[1] + ' / 7' : index === 1 ? '時計の合計点：' + m[1] + ' / 7' : '시계 총점: ' + m[1] + ' / 7';
   // 以固定標籤開頭的明細行保留使用者答案／地點等原始資料。
-  var prefixKeys = ['您的回答：','回答方式：','辨識後日期：','辨識後月份：','標準化生肖：','系統標準化地點：','標準化星期：','測驗日期：','狀態：','說明：','符合的核對別名：','參考答案：','判定：','您的答案：','審核結果：','審核紀錄：','評分來源：','AI 評分說明：','AI 評分細項：','剩餘時間：'];
+  var prefixKeys = ['您的回答：','回答方式：','辨識後日期：','辨識後月份：','標準化生肖：','系統標準化地點：','標準化星期：','測驗日期：','狀態：','說明：','符合的核對別名：','參考答案：','判定：','您的答案：','審核結果：','審核紀錄：','評分來源：','AI 評分說明：','AI 評分細項：','剩餘時間：','提醒：','作答狀態：','評分系統評語：'];
   for (var pi = 0; pi < prefixKeys.length; pi++) {
     var prefix = prefixKeys[pi];
     if (trimmed.indexOf(prefix) === 0 && EXAM_TEXT_TRANSLATIONS[prefix]) {
@@ -6265,7 +6269,7 @@ function getTaiwaneseKey(text) {
         }
         var hailuStatus = document.getElementById('language-audio-status');
         if (hailuStatus) {
-          hailuStatus.textContent = '正在載入海陸腔試聽錄音，載入完成後請按「重新播放試聽語音」。';
+          hailuStatus.textContent = translateExamDisplayText('正在載入海陸腔試聽錄音，載入完成後請按「重新播放試聽語音」。');
           hailuStatus.classList.add('is-visible');
         }
         preloadHakkaHailuAudioClips(['language_select']).then(function() {
@@ -6277,7 +6281,7 @@ function getTaiwaneseKey(text) {
           }
           var status = document.getElementById('language-audio-status');
           if (status) {
-            status.textContent = '海陸腔試聽錄音已載入，請按「重新播放試聽語音」播放。';
+            status.textContent = translateExamDisplayText('海陸腔試聽錄音已載入，請按「重新播放試聽語音」播放。');
             status.classList.add('is-visible');
           }
         }).catch(function(error) {
@@ -6356,7 +6360,7 @@ function getTaiwaneseKey(text) {
         }
         var loadingStatus = document.getElementById('language-audio-status');
         if (loadingStatus) {
-          loadingStatus.textContent = '正在載入海陸腔試聽錄音，載入完成後請按「重新播放試聽語音」。';
+          loadingStatus.textContent = translateExamDisplayText('正在載入海陸腔試聽錄音，載入完成後請按「重新播放試聽語音」。');
           loadingStatus.classList.add('is-visible');
         }
         preloadHakkaHailuAudioClips(['language_select']).then(function() {
@@ -6368,7 +6372,7 @@ function getTaiwaneseKey(text) {
           }
           var status = document.getElementById('language-audio-status');
           if (status) {
-            status.textContent = '海陸腔試聽錄音已載入，請按「重新播放試聽語音」播放。';
+            status.textContent = translateExamDisplayText('海陸腔試聽錄音已載入，請按「重新播放試聽語音」播放。');
             status.classList.add('is-visible');
           }
         }).catch(function(error) {
@@ -6641,7 +6645,7 @@ function getTaiwaneseKey(text) {
       // 因此從海陸切回四縣、或從四縣切到海陸，都不需要再按「再聽一次」。
       if (accent === 'hailu' && cachedPreview && cachedPreview.dataUrl) {
         if (status) {
-          status.textContent = '正在播放海陸腔試聽語音。';
+          status.textContent = translateExamDisplayText('正在播放海陸腔試聽語音。');
           status.classList.add('is-visible');
         }
         playCachedHakkaHailuAudio('language_select', requestId, 'hak-TW', true, null);
@@ -6652,7 +6656,7 @@ function getTaiwaneseKey(text) {
 
       if (accent === 'sixian' && cachedPreview) {
         if (status) {
-          status.textContent = '正在播放四縣腔試聽語音。';
+          status.textContent = translateExamDisplayText('正在播放四縣腔試聽語音。');
           status.classList.add('is-visible');
         }
         playCachedHakkaSixianAudio('language_select', requestId, 'hak-TW', true, null);
@@ -6662,7 +6666,7 @@ function getTaiwaneseKey(text) {
       // 若使用者在首次背景預載尚未完成前就切換，先完成該腔調的試聽快取。
       // 這種首次載入情況可能受瀏覽器自動播放政策限制；之後切換會直接播放，不需重複操作。
       if (status) {
-        status.textContent = accent === 'hailu' ? '正在準備海陸腔試聽錄音，請稍候。' : '正在準備四縣腔試聽錄音，請稍候。';
+        status.textContent = translateExamDisplayText(accent === 'hailu' ? '正在準備海陸腔試聽錄音，請稍候。' : '正在準備四縣腔試聽錄音，請稍候。');
         status.classList.add('is-visible');
       }
 
@@ -6678,7 +6682,7 @@ function getTaiwaneseKey(text) {
           return;
         }
         if (status) {
-          status.textContent = accent === 'hailu' ? '正在播放海陸腔試聽語音。' : '正在播放四縣腔試聽語音。';
+          status.textContent = translateExamDisplayText(accent === 'hailu' ? '正在播放海陸腔試聽語音。' : '正在播放四縣腔試聽語音。');
           status.classList.add('is-visible');
         }
         // 音檔取得後立即嘗試播放；不再要求使用者必須再點一次腔調／重聽按鈕。
@@ -6999,7 +7003,7 @@ function requestHakkaAudioFromOriginalApi(text, activeAccent, requestId, current
         'step-p3': ['返回第三關說明', true]
       };
       if (topBackBar) topBackBar.style.display = backMap[id] && backMap[id][1] ? 'block' : (id === 'step-lang' ? 'block' : 'none');
-      if (topBackBtn && backMap[id]) topBackBtn.innerText = '← ' + backMap[id][0];
+      if (topBackBtn && backMap[id]) topBackBtn.innerText = translateExamDisplayText('← ' + backMap[id][0]);
       if (id === 'step-lang') {
         if (nav) nav.style.display = 'none';
         if (nameHeading) { nameHeading.hidden = false; nameHeading.style.display = 'block'; nameHeading.innerText = '請選擇語音或文字模式'; }
@@ -7967,7 +7971,15 @@ function requestHakkaAudioFromOriginalApi(text, activeAccent, requestId, current
         clearTimeout(aliasStatusClearTimer);
         aliasStatusClearTimer = null;
       }
-      var text = String(message || '');
+      var rawText = String(message || '');
+      var text = (typeof translateExamDisplayText === 'function')
+        ? translateExamDisplayText(rawText) : rawText;
+      // 儲存狀態僅包含系統訊息；若有未登錄的後端中文錯誤細節，英文介面改顯示安全的英文摘要。
+      if (typeof EXAM_DISPLAY_LANG !== 'undefined' && EXAM_DISPLAY_LANG === 'en' && /[\u3400-\u9fff]/.test(text)) {
+        text = (kind === 'error')
+          ? 'Unable to update location aliases. Please try again.'
+          : 'Location alias settings are being updated.';
+      }
       node.textContent = text;
       node.classList.remove('is-success', 'is-error', 'is-saving', 'is-pending');
       var state = kind || (text.indexOf('失敗') !== -1 ? 'error' :
@@ -8842,7 +8854,7 @@ function requestHakkaAudioFromOriginalApi(text, activeAccent, requestId, current
         label.innerText = '請輸入您的生肖';
         renderChoiceGrid([], [], '');
       } else {
-        var allowLocalizedYearWords = EXAM_DISPLAY_LANG !== 'zh-TW';
+        var allowLocalizedYearWords = false; // 年份只接受數字；英文介面也使用數字鍵盤。
         input.type = allowLocalizedYearWords ? 'text' : 'number';
         input.inputMode = allowLocalizedYearWords ? 'text' : 'numeric';
         input.step = '1';
@@ -8887,7 +8899,7 @@ function requestHakkaAudioFromOriginalApi(text, activeAccent, requestId, current
       var note = document.getElementById('p1-lunar-month-note');
       group.style.display = 'block';
       input.value = '';
-      var allowLocalizedMonthWords = EXAM_DISPLAY_LANG !== 'zh-TW';
+      var allowLocalizedMonthWords = false; // 月份只接受 1–12 的數字。
       input.type = 'text'; input.inputMode = allowLocalizedMonthWords ? 'text' : 'numeric';
       if (allowLocalizedMonthWords) { input.removeAttribute('pattern'); input.maxLength = 30; }
       else { input.pattern = '[0-9]*'; input.maxLength = 2; }
@@ -8936,7 +8948,7 @@ function requestHakkaAudioFromOriginalApi(text, activeAccent, requestId, current
       control.innerHTML = '<div class="input-unit-wrap"></div>';
       var unitWrap = control.querySelector('.input-unit-wrap');
       unitWrap.appendChild(input);
-      var allowLocalizedDateWords = EXAM_DISPLAY_LANG !== 'zh-TW';
+      var allowLocalizedDateWords = false; // 日期只接受數字。
       input.inputMode = allowLocalizedDateWords ? 'text' : 'numeric';
       if (allowLocalizedDateWords) input.setAttribute('lang', EXAM_DISPLAY_LANG === 'en' ? 'en' : EXAM_DISPLAY_LANG === 'ja' ? 'ja' : 'ko');
       if (allowLocalizedDateWords) { input.removeAttribute('pattern'); input.maxLength = 40; }
@@ -10265,7 +10277,10 @@ function requestHakkaAudioFromOriginalApi(text, activeAccent, requestId, current
       var btn=modal.querySelector('.modal-btn');
       if(existingActions){ if(card && btn)card.appendChild(btn); existingActions.remove(); }
       document.getElementById('customAlertTitle').innerText='請再次確認';
-      document.getElementById('customAlertMessage').innerText=message;
+      var confirmMessage = String(message == null ? '' : message);
+      document.getElementById('customAlertMessage').innerText =
+        typeof translateExamDisplayText === 'function'
+          ? translateExamDisplayText(confirmMessage) : confirmMessage;
       var label=confirmLabel || '確定重畫';
       btn.innerText=typeof translateExamDisplayText==='function' ? translateExamDisplayText(label) : label;
       btn.onclick=function(){ closeCustomAlert(); if(onConfirm)onConfirm(); };
@@ -10982,9 +10997,9 @@ function requestHakkaAudioFromOriginalApi(text, activeAccent, requestId, current
   window.updateHeader=function(id){
     oldUpdateHeader(id);
     var btn=byId('top-back-btn');
-    if(btn && id==='step-location')btn.textContent='← 返回選擇語音';
-    if(btn && id==='step-lang')btn.textContent='← 返回練習選單';
-    if(btn && id==='step-p3')btn.textContent='← 返回第三關說明';
+    if(btn && id==='step-location')btn.textContent=translateExamDisplayText('← 返回選擇語音');
+    if(btn && id==='step-lang')btn.textContent=translateExamDisplayText('← 返回練習選單');
+    if(btn && id==='step-p3')btn.textContent=translateExamDisplayText('← 返回第三關說明');
     setStatusChip();
   };
 
@@ -11005,11 +11020,11 @@ function requestHakkaAudioFromOriginalApi(text, activeAccent, requestId, current
     if (!selected) {
       btn.textContent = '請先選擇練習方式';
     } else if (mode === 'self') {
-      btn.textContent = '開始自助練習 ›';
+      btn.textContent = translateExamDisplayText('開始自助練習 ›');
     } else if (!setupActive) {
-      btn.textContent = '下一步：設定練習資訊 ›';
+      btn.textContent = translateExamDisplayText('下一步：設定練習資訊 ›');
     } else {
-      btn.textContent = '確認設定並開始第一關 ›';
+      btn.textContent = translateExamDisplayText('確認設定並開始第一關 ›');
     }
   }
   window.setLocationActionState = setLocationActionState;
@@ -11440,7 +11455,7 @@ function requestHakkaAudioFromOriginalApi(text, activeAccent, requestId, current
     if(testDate){
       var d=new Date(testDate+'T00:00:00');
       var dateText=isNaN(d.getTime())?testDate:(d.getFullYear()+' 年 '+String(d.getMonth()+1).padStart(2,'0')+' 月 '+String(d.getDate()).padStart(2,'0')+' 日');
-      p1.appendChild(makeEl('div','detail-date','測驗日期：'+dateText));
+      p1.appendChild(makeEl('div','detail-date',translateExamDisplayText('測驗日期：')+dateText));
     }
     answers.forEach(function(item,i){
       var index=i+1;
@@ -11516,7 +11531,7 @@ function requestHakkaAudioFromOriginalApi(text, activeAccent, requestId, current
     if(examState.isHomePractice){
       p1.appendChild(makeEl('p','detail-note','本次居家練習紀錄僅供參考。'));
     }else if(examState.p1.q5ReviewPending){
-      p1.appendChild(makeEl('p','detail-note detail-note-pending','提醒：第五題尚待施測人員核對；本題不列入第一關正式計分。'));
+      p1.appendChild(makeEl('p','detail-note detail-note-pending',translateExamDisplayText('提醒：')+translateExamDisplayText('第五題尚待施測人員核對；本題不列入第一關正式計分。')));
     }
     p1Host.appendChild(p1);
 
@@ -11573,8 +11588,8 @@ function requestHakkaAudioFromOriginalApi(text, activeAccent, requestId, current
     var p3IsTimeoutEmpty = examState.p3.scoreProvider === 'SYSTEM_TIMEOUT_EMPTY';
     function appendP3EmptyState(helperText){
       var state=makeEl('div','detail-clock-empty-state');
-      state.appendChild(makeEl('strong','','本次未留下繪圖內容'));
-      state.appendChild(makeEl('span','',helperText));
+      state.appendChild(makeEl('strong','',translateExamDisplayText('本次未留下繪圖內容')));
+      state.appendChild(makeEl('span','',translateExamDisplayText(helperText)));
       return state;
     }
     if(image){
@@ -11657,9 +11672,9 @@ function requestHakkaAudioFromOriginalApi(text, activeAccent, requestId, current
     }
     if(examState.p3.scoreReason){
       var p3ReasonText = p3IsTimeoutEmpty ? '時間結束時畫布仍為空白，因此本關以 0 分結算。' : String(examState.p3.scoreReason);
-      p3.appendChild(makeEl('div','detail-answer',(p3IsTimeoutEmpty?'作答狀態：':'評分系統評語：')+translateExamDisplayText(p3ReasonText)));
+      p3.appendChild(makeEl('div','detail-answer',translateExamDisplayText(p3IsTimeoutEmpty?'作答狀態：':'評分系統評語：')+translateExamDisplayText(p3ReasonText)));
     }
-    if(examState.p3.scoreProvider)p3.appendChild(makeEl('div','detail-date','評分來源：'+translateExamDisplayText(p3IsTimeoutEmpty?'時間到空白自動結算':String(examState.p3.scoreProvider))));
+    if(examState.p3.scoreProvider)p3.appendChild(makeEl('div','detail-date',translateExamDisplayText('評分來源：')+translateExamDisplayText(p3IsTimeoutEmpty?'時間到空白自動結算':String(examState.p3.scoreProvider))));
     p3Host.appendChild(p3);
 
     // 每次產生成績明細時，三關預設全部收合；不更動任何分數或作答資料。
@@ -12623,7 +12638,7 @@ Object.assign(EXAM_TEXT_TRANSLATIONS, {
     if (!p1KeypadColumn) {
       p1KeypadColumn = document.createElement('aside');
       p1KeypadColumn.className = 'p1-keypad-column';
-      p1KeypadColumn.setAttribute('aria-label', '自訂數字鍵盤區');
+      p1KeypadColumn.setAttribute('aria-label', translateExamDisplayText('自訂數字鍵盤區'));
       p1KeypadColumn.hidden = true;
     }
     return p1Layout;
@@ -12810,8 +12825,9 @@ Object.assign(EXAM_TEXT_TRANSLATIONS, {
     var mode = state.p1.currentMode;
     var lang = (typeof window.EXAM_DISPLAY_LANG === 'string' && window.EXAM_DISPLAY_LANG) ||
       (typeof EXAM_DISPLAY_LANG !== 'undefined' && EXAM_DISPLAY_LANG) || 'zh-TW';
-    // 介面語言可輸入數字或原本允許的在地化文字；中文數字欄位會啟用原生數字鍵盤。
-    var allowWords = lang !== 'zh-TW';
+    // 年份、月份、日期都是純數字欄位；介面語言不得改變輸入型態。
+    // 生肖、星期、地點不屬於此數字設定，仍由各自的文字輸入流程處理。
+    var allowWords = false;
     if (q.type === 'q1') {
       if (mode === 'roc') return { key: 'q1-roc', kind: 'year', maxDigits: 3, placeholder: '點此輸入年份數字', label: '民國年份', allowWords: allowWords };
       if (mode === 'western') return { key: 'q1-western', kind: 'year', maxDigits: 4, placeholder: '點此輸入年份數字', label: '西元年份', allowWords: allowWords };
@@ -13218,7 +13234,7 @@ Object.assign(EXAM_TEXT_TRANSLATIONS, {
       input.setAttribute('pattern', '[0-9]*');
       input.setAttribute('aria-label', config.label + '，請輸入數字');
       input.placeholder = q.type === 'q2' ? translateExamDisplayText('例如：11') : (q.type === 'q3' ? translateExamDisplayText('例如：15') : getExamGenericAnswerPlaceholder(lang));
-      input.setAttribute('lang', 'zh-Hant');
+      input.setAttribute('lang', lang === 'en' ? 'en' : (lang === 'ja' ? 'ja' : (lang === 'ko' ? 'ko' : 'zh-Hant')));
     }
 
     var unit = control.querySelector('.input-unit-wrap');
@@ -13870,19 +13886,20 @@ Object.assign(EXAM_TEXT_TRANSLATIONS, {
     var input = document.getElementById('p1-answer-input');
     if (!input) return;
     input.disabled = false;
-    input.readOnly = false; // 不鎖定欄位，保留電腦實體鍵盤／外接鍵盤輸入能力。
+    input.readOnly = false; // 保留實體鍵盤／外接鍵盤輸入能力。
     input.type = 'text';
-    input.setAttribute('inputmode', 'none'); // 手機與平板也使用網頁自訂數字鍵盤，不跳出原生鍵盤。
-    var multilingual = typeof EXAM_DISPLAY_LANG !== 'undefined' && EXAM_DISPLAY_LANG !== 'zh-TW';
-    if (multilingual) {
-      input.removeAttribute('pattern');
-      input.removeAttribute('maxlength');
-    } else {
-      input.setAttribute('pattern', '[0-9]*');
-      input.maxLength = 2;
-    }
+    var nav = window.navigator || {};
+    var ua = String(nav.userAgent || '');
+    var platform = String(nav.platform || '');
+    var touchPoints = Number(nav.maxTouchPoints || 0);
+    var isIOSDevice = /iPhone|iPad|iPod/i.test(ua) || (/MacIntel|Macintosh/i.test(platform + ' ' + ua) && touchPoints > 1);
+    var isAndroidDevice = /Android/i.test(ua);
+    var useNativeNumericKeyboard = isIOSDevice || isAndroidDevice || /Mobile|Windows Phone/i.test(ua);
+    input.setAttribute('inputmode', useNativeNumericKeyboard ? 'numeric' : 'none');
+    input.setAttribute('pattern', '[0-9]*');
+    input.maxLength = 2;
     input.autocomplete = 'off';
-    input.setAttribute('aria-label', examState.p1.currentMode === 'lunar' ? '農曆月份' : '國曆月份');
+    input.setAttribute('aria-label', (examState.p1.currentMode === 'lunar' ? '農曆月份' : '國曆月份') + '，請輸入數字');
     input.placeholder = typeof getExamGenericAnswerPlaceholder === 'function'
       ? getExamGenericAnswerPlaceholder(EXAM_DISPLAY_LANG || 'zh-TW') : '請輸入答案';
     input.style.pointerEvents = 'auto';
@@ -14174,6 +14191,109 @@ Object.assign(EXAM_TEXT_TRANSLATIONS, {
     "（請先選擇測驗地點，系統會自動帶入預設別名）": ["(Select the testing location above to load the default aliases.)", "（先に検査場所を選択すると、既定の別名が自動入力されます）", "(위에서 검사 장소를 선택하면 기본 별칭이 자동으로 입력됩니다.)"]
   });
 
+  // P0 translation completeness patch: all user-facing strings below have explicit language entries.
+  Object.assign(EXAM_TEXT_TRANSLATIONS, {
+    "正在載入海陸腔試聽錄音，載入完成後請按「重新播放試聽語音」。": [
+      "Loading the Hailu Hakka audio preview. After it loads, select “Replay audio preview.”",
+      "海陸腔の試聴音声を読み込んでいます。読み込み後、「試聴音声をもう一度再生」を選択してください。",
+      "하이루 하카 미리 듣기 음성을 불러오는 중입니다. 로드가 완료되면 ‘미리 듣기 음성 다시 재생’을 선택하세요."
+    ],
+    "海陸腔試聽錄音已載入，請按「重新播放試聽語音」播放。": [
+      "The Hailu Hakka audio preview is ready. Select “Replay audio preview” to play it.",
+      "海陸腔の試聴音声を読み込みました。「試聴音声をもう一度再生」を選択して再生してください。",
+      "하이루 하카 미리 듣기 음성이 준비되었습니다. 재생하려면 ‘미리 듣기 음성 다시 재생’을 선택하세요."
+    ],
+    "正在播放海陸腔試聽語音。": [
+      "Playing the Hailu Hakka audio preview.",
+      "海陸腔の試聴音声を再生しています。",
+      "하이루 하카 미리 듣기 음성을 재생하고 있습니다."
+    ],
+    "正在播放四縣腔試聽語音。": [
+      "Playing the Sixian Hakka audio preview.",
+      "四県腔の試聴音声を再生しています。",
+      "쓰셴 하카 미리 듣기 음성을 재생하고 있습니다."
+    ],
+    "正在準備海陸腔試聽錄音，請稍候。": [
+      "Preparing the Hailu Hakka audio preview. Please wait.",
+      "海陸腔の試聴音声を準備しています。しばらくお待ちください。",
+      "하이루 하카 미리 듣기 음성을 준비하고 있습니다. 잠시 기다려 주세요."
+    ],
+    "正在準備四縣腔試聽錄音，請稍候。": [
+      "Preparing the Sixian Hakka audio preview. Please wait.",
+      "四県腔の試聴音声を準備しています。しばらくお待ちください。",
+      "쓰셴 하카 미리 듣기 음성을 준비하고 있습니다. 잠시 기다려 주세요."
+    ],
+    "返回練習方式": ["Back to Practice Method", "練習方法に戻る", "연습 방식으로 돌아가기"],
+    "← 返回練習方式": ["← Back to Practice Method", "← 練習方法に戻る", "← 연습 방식으로 돌아가기"],
+    "← 返回語言設定": ["← Back to Language Settings", "← 言語設定に戻る", "← 언어 설정으로 돌아가기"],
+    "返回三關總說明": ["Back to the Three-Stage Overview", "3段階の概要に戻る", "3단계 개요로 돌아가기"],
+    "← 返回三關總說明": ["← Back to the Three-Stage Overview", "← 3段階の概要に戻る", "← 3단계 개요로 돌아가기"],
+    "返回第三關說明": ["Back to Stage 3 Instructions", "第3段階の説明に戻る", "3단계 안내로 돌아가기"],
+    "← 返回第三關說明": ["← Back to Stage 3 Instructions", "← 第3段階の説明に戻る", "← 3단계 안내로 돌아가기"],
+    "← 返回選擇語音": ["← Back to Voice Selection", "← 音声選択に戻る", "← 음성 선택으로 돌아가기"],
+    "最後儲存：": ["Last saved: ", "最終保存：", "마지막 저장:"],
+    "請先選擇「我在家裡練習」或「在監理站、醫院或由專人協助」。": [
+      "Select either “I am practicing at home” or “Staff-assisted practice at a motor vehicle office or medical facility.”",
+      "「自宅で練習」または「運転免許事務所・医療機関で担当者の補助を受けて練習」を選択してください。",
+      "‘집에서 연습’ 또는 ‘차량관리사무소·의료기관에서 담당자의 도움을 받아 연습’을 선택하세요."
+    ],
+    "請重新選擇有效的練習方式。": [
+      "Please select a valid practice method.",
+      "有効な練習方法を選択し直してください。",
+      "유효한 연습 방식을 다시 선택하세요."
+    ],
+    "作答時間已到，系統無法自動送出，請聯繫工作人員。": [
+      "Time is up. The system could not submit your answers automatically. Please contact the assessment staff.",
+      "制限時間になりました。回答を自動送信できませんでした。担当者に連絡してください。",
+      "제한 시간이 종료되어 답변을 자동 제출할 수 없습니다. 담당자에게 문의하세요."
+    ],
+    "作答時間已到，但找不到時鐘畫布。請聯繫工作人員。": [
+      "Time is up, but the clock canvas could not be found. Please contact the assessment staff.",
+      "制限時間になりましたが、時計の描画エリアが見つかりません。担当者に連絡してください。",
+      "제한 시간이 종료되었지만 시계 그리기 영역을 찾을 수 없습니다. 담당자에게 문의하세요."
+    ],
+    "作答時間已到，但無法保存目前畫作。請聯繫工作人員。": [
+      "Time is up, but the current drawing could not be saved. Please contact the assessment staff.",
+      "制限時間になりましたが、現在の描画を保存できませんでした。担当者に連絡してください。",
+      "제한 시간이 종료되었지만 현재 그림을 저장할 수 없습니다. 담당자에게 문의하세요."
+    ],
+    "作答時間已到，但目前畫作無法保存。請聯繫工作人員。": [
+      "Time is up, but the current drawing cannot be saved. Please contact the assessment staff.",
+      "制限時間になりましたが、現在の描画を保存できません。担当者に連絡してください。",
+      "제한 시간이 종료되었지만 현재 그림을 저장할 수 없습니다. 담당자에게 문의하세요."
+    ],
+    "作答時間已到，但無法完成結果頁交卷。請聯繫工作人員。": [
+      "Time is up, but the assessment could not be submitted to the results page. Please contact the assessment staff.",
+      "制限時間になりましたが、結果ページへの提出を完了できませんでした。担当者に連絡してください。",
+      "제한 시간이 종료되었지만 결과 페이지로 제출할 수 없습니다. 담당자에게 문의하세요."
+    ],
+    "目前畫布是空白的，請先畫出時鐘，再送出答案。": [
+      "The canvas is blank. Please draw the clock before submitting your answer.",
+      "描画エリアが空白です。時計を描いてから回答を送信してください。",
+      "그리기 영역이 비어 있습니다. 시계를 그린 후 답변을 제출하세요."
+    ],
+    "開始自助練習 ›": ["Start Independent Practice ›", "自主練習を開始 ›", "자가 연습 시작 ›"],
+    "下一步：設定練習資訊 ›": ["Next: Set Up Practice Details ›", "次へ：練習情報を設定 ›", "다음: 연습 정보 설정 ›"],
+    "確認設定並開始第一關 ›": ["Confirm Settings and Start Stage 1 ›", "設定を確認して第1段階を開始 ›", "설정을 확인하고 1단계 시작 ›"],
+    "自訂數字鍵盤區": ["Custom numeric keypad area", "カスタム数字キーパッド領域", "사용자 지정 숫자 키패드 영역"],
+    "請輸入日期數字": ["Enter the date number", "日付を数字で入力してください", "날짜 숫자를 입력하세요"],
+    "請先選擇民國年、西元年或生肖。": [
+      "Select the Minguo year, Gregorian year, or Chinese zodiac option first.",
+      "先に民国年、西暦年、または十二支を選択してください。",
+      "먼저 민국 연도, 서력 연도 또는 십이지 옵션을 선택하세요."
+    ],
+    "請輸入有效月份，例如：3、March、三月或3월。": [
+      "Enter a valid month number from 1 to 12 (for example, 3).",
+      "有効な月を入力してください（例：3、March）。",
+      "올바른 월을 입력하세요(예: 3 또는 March)."
+    ],
+    "請輸入有效日期，例如：17、17th、十七日或십칠일。": [
+      "Enter a valid date using digits (for example, 17).",
+      "有効な日付を入力してください（例：17、17th）。",
+      "올바른 날짜를 입력하세요(예: 17 또는 17th)."
+    ]
+  });
+
   var baseTranslate = window.translateExamDisplayText || translateExamDisplayText;
   function localized(value) {
     var original = String(value == null ? '' : value);
@@ -14185,6 +14305,27 @@ Object.assign(EXAM_TEXT_TRANSLATIONS, {
     var tail = original.slice(original.indexOf(trimmed) + trimmed.length);
     var m;
     function done(text) { return lead + text + tail; }
+
+    // Dynamic accessibility labels for Gregorian/lunar month inputs.
+    if ((m = trimmed.match(/^(國曆|農曆)月份，?例如：(\d+)$/))) {
+      var lunarMonthLabel = m[1] === '農曆';
+      return done(index === 0
+        ? (lunarMonthLabel ? 'Lunar month' : 'Gregorian month') + ', for example ' + m[2]
+        : index === 1
+          ? (lunarMonthLabel ? '旧暦の月' : '新暦の月') + '（例：' + m[2] + '）'
+          : (lunarMonthLabel ? '음력 월' : '양력 월') + ' (예: ' + m[2] + ')');
+    }
+    if ((m = trimmed.match(/^(民國年份|西元年份|國曆月份|農曆月份|國曆日期數字|農曆日期數字)，請輸入數字$/))) {
+      var numericLabelMap = {
+        '民國年份': ['Minguo year', '民国年', '민국 연도'],
+        '西元年份': ['Gregorian year', '西暦年', '서기 연도'],
+        '國曆月份': ['Gregorian month', '新暦の月', '양력 월'],
+        '農曆月份': ['Lunar month', '旧暦の月', '음력 월'],
+        '國曆日期數字': ['Gregorian date', '新暦の日付', '양력 날짜'],
+        '農曆日期數字': ['Lunar date', '旧暦の日付', '음력 날짜']
+      };
+      return done(numericLabelMap[m[1]][index] + (index === 0 ? ', enter a number' : index === 1 ? '、数字を入力' : ', 숫자를 입력하세요'));
+    }
 
     if ((m = trimmed.match(/^確定要刪除「([\s\S]+)」這個地點簡稱嗎？$/))) {
       return done(index === 0 ? 'Are you sure you want to delete the location alias “' + m[1] + '”?' : index === 1 ? '場所の別名「' + m[1] + '」を削除してもよろしいですか？' : '장소 별칭 “' + m[1] + '”을(를) 삭제하시겠습니까?');
@@ -14336,7 +14477,7 @@ Object.assign(EXAM_TEXT_TRANSLATIONS, {
     back.style.display = showBack ? 'inline-flex' : 'none';
     back.hidden = !showBack;
     back.setAttribute('aria-hidden', showBack ? 'false' : 'true');
-    if (showBack && step === 'step-p3') back.textContent = '← 返回第三關說明';
+    if (showBack && step === 'step-p3') back.textContent = translateExamDisplayText('← 返回第三關說明');
 
     /* 純文字模式不渲染喇叭、狀態文字或空的語音容器。 */
     chip.innerHTML = '';
@@ -16236,12 +16377,21 @@ body[data-step="step-location"] .test-name-heading {
 
   function localizedVoiceUiText(value) {
     var text = String(value == null ? '' : value);
+    var translated = text;
     try {
       if (typeof window.translateExamDisplayText === 'function') {
-        return window.translateExamDisplayText(text);
+        translated = window.translateExamDisplayText(text);
       }
     } catch (error) {}
-    return text;
+    // 最後一道保護：英文介面的動態語音狀態不得因漏掉某個新 key 而退回中文。
+    // 僅作用於語音控制的按鈕／狀態文字，不碰使用者實際輸入的答案。
+    var displayLanguage = window.EXAM_DISPLAY_LANG || 'zh-TW';
+    if (displayLanguage === 'en' && /[\u3400-\u9fff]/.test(translated)) {
+      return /使用國語|國語語音|語音輸入/.test(text)
+        ? 'Use Mandarin voice input'
+        : 'Please try voice input again or type your answer.';
+    }
+    return translated;
   }
 
   function getExamStateSafe() {
@@ -16475,7 +16625,7 @@ body[data-step="step-location"] .test-name-heading {
   }
 
   function setTargetStatus(target, message) {
-    if (target && target.status) target.status.textContent = message || '';
+    if (target && target.status) target.status.textContent = localizedVoiceUiText(message || '');
   }
 
   function setTargetButton(target, label, disabled, recording) {
@@ -17626,6 +17776,37 @@ if (typeof EXAM_TEXT_TRANSLATIONS !== 'undefined') {
   });
 })();
 </script>
+<script>
+/* 結果詳情頁新增字串：補齊中／英／日／韓翻譯鍵，避免動態組合文字留下中文。 */
+(function(){
+  if (typeof EXAM_TEXT_TRANSLATIONS === 'undefined') return;
+  Object.assign(EXAM_TEXT_TRANSLATIONS, {
+    "提醒：": ["Reminder: ", "注意：", "안내: "],
+    "作答狀態：": ["Response status: ", "回答状況：", "응답 상태: "],
+    "第五題尚待施測人員核對；本題不列入第一關正式計分。": [
+      "Question 5 is still awaiting staff review and is not included in the Stage 1 score.",
+      "第5問は担当者による確認待ちで、第1段階の得点には含まれません。",
+      "5번 문항은 담당자 확인 대기 중이며 1단계 점수에 포함되지 않습니다."
+    ],
+    "時間結束時畫布仍為空白，因此本關以 0 分結算。": [
+      "The canvas was still blank when time expired, so this stage was scored as 0.",
+      "時間終了時もキャンバスが空白だったため、この段階は0点として確定しました。",
+      "시간이 끝났을 때 캔버스가 비어 있어 이 단계는 0점으로 처리되었습니다."
+    ],
+    "畫布在作答時間結束時仍為空白。": [
+      "The canvas was still blank when the time limit ended.",
+      "制限時間終了時もキャンバスは空白でした。",
+      "제한 시간이 끝났을 때도 캔버스는 비어 있었습니다."
+    ],
+    "畫布未留下可辨識筆跡。": [
+      "No recognizable marks were left on the canvas.",
+      "キャンバスに判読できる筆跡は残っていません。",
+      "캔버스에 식별 가능한 흔적이 남지 않았습니다."
+    ]
+  });
+})();
+</script>
+
 <script id="exam-translation-index">
 /*
  * Prevent startup freezes in non-Chinese display languages.
@@ -17939,6 +18120,103 @@ if (typeof EXAM_TEXT_TRANSLATIONS !== 'undefined') {
       "마이크를 누르고 그림 이름을 한 번에 하나씩 말하세요."
     ]
   });
+})();
+</script>
+
+
+<script id="final-english-visible-copy-and-numeric-keyboard-guard">
+(function () {
+  'use strict';
+  if (typeof EXAM_TEXT_TRANSLATIONS !== 'undefined') {
+    Object.assign(EXAM_TEXT_TRANSLATIONS, {
+      // Location alias save state and timestamp.
+      '正在儲存設定…': ['Saving alias settings…', '別名設定を保存しています…', '별칭 설정을 저장하고 있습니다…'],
+      '✓ 地點別名已成功儲存': ['✓ Location aliases saved successfully.', '✓ 場所の別名を保存しました。', '✓ 장소 별칭이 저장되었습니다.'],
+      '最後儲存：': ['Last saved: ', '最終保存：', '마지막 저장: '],
+      '尚未儲存': ['Not saved yet', '未保存', '아직 저장되지 않음'],
+      '儲存失敗，請再試一次。': ['Could not save. Please try again.', '保存できませんでした。もう一度お試しください。', '저장하지 못했습니다. 다시 시도하세요.'],
+      '共用地點資料庫讀取失敗；目前顯示本機／系統預設資料，請確認後臺部署。': [
+        'Could not load the shared location database. Local or system defaults are shown. Check the backend deployment.',
+        '共有場所データベースを読み込めませんでした。ローカルまたはシステムの既定データを表示しています。バックエンドのデプロイを確認してください。',
+        '공유 위치 데이터베이스를 불러오지 못했습니다. 로컬 또는 시스템 기본 데이터를 표시합니다. 백엔드 배포를 확인하세요.'
+      ],
+      '請先選擇練習方式': ['Please select a practice method first.', '先に練習方法を選択してください。', '먼저 연습 방식을 선택하세요.'],
+
+      // Voice-input buttons and idle instructions.
+      '使用國語語音回答': ['Answer using Mandarin voice input', '標準中国語の音声入力で回答', '표준 중국어 음성 입력으로 답변'],
+      '使用國語語音輸入': ['Use Mandarin voice input', '標準中国語の音声入力を使用', '표준 중국어 음성 입력 사용'],
+      '使用國語語音輸入圖片名稱': ['Use Mandarin voice input for picture names', '標準中国語の音声入力で画像名を入力', '표준 중국어 음성 입력으로 그림 이름 말하기'],
+      '使用國語語音輸入地點關鍵字': ['Use Mandarin voice input for location keywords', '標準中国語の音声入力で場所のキーワードを入力', '표준 중국어 음성 입력으로 장소 키워드 말하기'],
+      '國語語音輸入別名': ['Enter aliases using Mandarin voice input', '標準中国語の音声入力で別名を入力', '표준 중국어 음성 입력으로 별칭 입력'],
+      '點擊麥克風開始回答。': ['Tap the microphone to start answering.', 'マイクをタップして回答を始めてください。', '마이크를 눌러 답변을 시작하세요.'],
+      '點擊麥克風，每次說出一個圖片名稱。': ['Tap the microphone and say one picture name at a time.', 'マイクをタップし、画像名を1つずつ話してください。', '마이크를 누르고 그림 이름을 한 번에 하나씩 말하세요.'],
+      '說出縣市、行政區或地點名稱；辨識後會自動篩選下方地點。': ['Say the city or county, district, or location name. Matching locations below will be filtered automatically.', '市・県、行政区、または場所の名前を話してください。認識後、下の場所が自動的に絞り込まれます。', '시·현, 구·읍·면 또는 장소 이름을 말하세요. 인식 후 아래 위치가 자동으로 필터링됩니다.'],
+      '請說出常用地點名稱，確認辨識結果後，按「儲存別名設定」。': ['Say the commonly used location name. Review the transcription, then select “Save alias settings.”', 'よく使う場所の名前を話してください。認識結果を確認してから「別名設定を保存」を選択してください。', '자주 사용하는 장소 이름을 말하세요. 인식 결과를 확인한 후 “별칭 설정 저장”을 선택하세요.'],
+      '辨識完成，請確認別名，再按「儲存別名設定」。': ['Transcription complete. Review the alias, then select “Save alias settings.”', '音声認識が完了しました。別名を確認してから「別名設定を保存」を選択してください。', '음성 인식이 완료되었습니다. 별칭을 확인한 후 “별칭 설정 저장”을 선택하세요.'],
+      '已辨識您的回答，請確認內容。': ['Your answer has been transcribed. Please review it.', '回答を文字に変換しました。内容を確認してください。', '답변을 인식했습니다. 내용을 확인하세요.'],
+      '已辨識圖片名稱，請檢查或修改文字，再按「＋加入答案」。': ['Picture name transcribed. Review or edit the text, then select “+ Add answer.”', '画像名を文字に変換しました。内容を確認または修正してから「＋回答に追加」を選択してください。', '그림 이름을 인식했습니다. 내용을 확인하거나 수정한 후 “+ 답변 추가”를 선택하세요.'],
+      '辨識完成，已填入搜尋欄，請確認下方地點選項。': ['Transcription complete. The search field has been filled in. Review the location options below.', '音声認識が完了し、検索欄に入力しました。下の場所の候補を確認してください。', '음성 인식이 완료되어 검색창에 입력했습니다. 아래 장소 옵션을 확인하세요.'],
+
+      // Voice-input state labels shown during recording and transcription.
+      '正在聆聽，說完自動辨識': ['Listening. Your speech will be transcribed automatically when you finish.', '聞き取り中です。話し終えると自動的に文字に変換されます。', '듣고 있습니다. 말을 마치면 자동으로 텍스트로 변환됩니다.'],
+      '正在聆聽，請說出圖片名稱': ['Listening. Please say the picture name.', '聞き取り中です。画像名を話してください。', '듣고 있습니다. 그림 이름을 말하세요.'],
+      '正在啟用麥克風…': ['Enabling microphone…', 'マイクを有効にしています…', '마이크를 활성화하고 있습니다…'],
+      '正在整理錄音…': ['Processing recording…', '録音を処理しています…', '녹음을 처리하고 있습니다…'],
+      '正在辨識…': ['Transcribing…', '文字に変換しています…', '음성을 텍스트로 변환하고 있습니다…'],
+      '正在聆聽，請開始說話。': ['Listening. Please start speaking.', '聞き取り中です。話し始めてください。', '듣고 있습니다. 말씀을 시작하세요.'],
+      '正在聆聽，請開始說話。說完後會自動辨識，單次最長 25 秒。': ['Listening. Start speaking. Transcription will begin automatically when you finish. Each recording can last up to 25 seconds.', '聞き取り中です。話し始めてください。話し終えると自動的に文字に変換されます。1回の録音は最長25秒です。', '듣고 있습니다. 말하기를 시작하세요. 말을 마치면 자동으로 인식됩니다. 한 번의 녹음은 최대 25초입니다.'],
+      '正在聆聽，請自然說完答案；停止說話約 3 秒後會自動辨識。': ['Listening. Speak naturally. Transcription will begin after about 3 seconds of silence.', '聞き取り中です。自然に話してください。約3秒間話さないと自動的に文字に変換されます。', '듣고 있습니다. 자연스럽게 말하세요. 약 3초 동안 말이 없으면 자동으로 인식됩니다.'],
+      '偵測到您的聲音，說完停頓約 2.5 秒後會自動辨識。': ['Speech detected. Transcription will begin after about 2.5 seconds of silence.', '音声を検出しました。約2.5秒間話さないと自動的に文字に変換されます。', '음성이 감지되었습니다. 약 2.5초 동안 말이 없으면 자동으로 인식됩니다.'],
+      '已偵測到您的聲音。請自然說完答案；停止說話約 3 秒後會自動辨識，不必按停止。': ['Speech detected. Finish your answer naturally. Transcription will begin after about 3 seconds of silence. You do not need to press Stop.', '音声を検出しました。自然に回答を話してください。約3秒間話さないと自動的に文字に変換されます。「停止」を押す必要はありません。', '음성이 감지되었습니다. 자연스럽게 답변을 마치세요. 약 3초 동안 말이 없으면 자동으로 인식됩니다. 중지 버튼을 누를 필요가 없습니다.'],
+      '目前沒有偵測到清楚的說話聲，錄音已自動結束。請靠近麥克風、稍微提高音量再試。': ['No clear speech was detected, so recording ended automatically. Move closer to the microphone, speak a little louder, and try again.', '明瞭な音声を検出できなかったため、録音を自動終了しました。マイクに近づき、少し大きな声でもう一度お試しください。', '명확한 음성이 감지되지 않아 녹음이 자동 종료되었습니다. 마이크에 가까이 가서 조금 더 크게 말한 후 다시 시도하세요.'],
+      '已偵測到您說完了，正在自動辨識…': ['You have finished speaking. Transcribing automatically…', '話し終えたことを検出しました。自動的に文字に変換しています…', '말하기가 끝난 것을 감지했습니다. 자동으로 인식하고 있습니다…'],
+      '目前網頁環境無法啟動錄音。請使用 HTTPS 正式網址直接開啟測驗頁，並允許網站使用麥克風。若此頁嵌在其他網站或 iframe，外層頁面也必須授予麥克風權限；可改用 GitHub Pages 測驗網址直接開啟。': ['Recording cannot start in this browser environment. Open the assessment directly using its HTTPS website and allow microphone access. If this page is embedded in another website or iframe, the outer page must also grant microphone permission. You can also open the GitHub Pages assessment URL directly.', 'このブラウザー環境では録音を開始できません。HTTPSの正式なURLから検査ページを直接開き、マイクの使用を許可してください。他のサイトやiframeに埋め込まれている場合は、外側のページにもマイクの使用を許可する必要があります。GitHub Pagesの検査URLを直接開くこともできます。', '현재 브라우저 환경에서는 녹음을 시작할 수 없습니다. HTTPS 공식 웹사이트에서 검사 페이지를 직접 열고 마이크 사용을 허용하세요. 다른 웹사이트나 iframe에 삽입된 경우 바깥 페이지에서도 마이크 권한을 허용해야 합니다. GitHub Pages 검사 URL을 직접 열 수도 있습니다.'],
+      '請允許此網站使用麥克風。': ['Please allow this website to use your microphone.', 'このウェブサイトでマイクの使用を許可してください。', '이 웹사이트에서 마이크 사용을 허용하세요.'],
+      '無法建立錄音。請更新瀏覽器後再試，或改用文字輸入。': ['Could not create a recording. Update your browser and try again, or use text input.', '録音を開始できませんでした。ブラウザーを更新して再試行するか、テキスト入力を使用してください。', '녹음을 만들 수 없습니다. 브라우저를 업데이트한 후 다시 시도하거나 텍스트 입력을 사용하세요.'],
+      '錄音發生問題，請重新嘗試或改用文字輸入。': ['A recording error occurred. Please try again or use text input.', '録音中に問題が発生しました。もう一度お試しいただくか、テキスト入力を使用してください。', '녹음 중 문제가 발생했습니다. 다시 시도하거나 텍스트 입력을 사용하세요.'],
+      '沒有偵測到清楚的說話聲。請靠近麥克風、在安靜環境下再說一次。': ['No clear speech was detected. Move closer to the microphone and try again in a quiet environment.', '明瞭な音声を検出できませんでした。マイクに近づき、静かな環境でもう一度お試しください。', '명확한 음성이 감지되지 않았습니다. 마이크에 가까이 가서 조용한 환경에서 다시 시도하세요.'],
+      '沒有錄到清楚的聲音，請靠近麥克風再說一次。': ['No clear audio was recorded. Move closer to the microphone and try again.', '明瞭な音声を録音できませんでした。マイクに近づいてもう一度お試しください。', '명확한 소리가 녹음되지 않았습니다. 마이크에 가까이 가서 다시 시도하세요.'],
+      '正在聆聽，請說出圖片名稱。說完停頓約 2.5 秒後會自動辨識。': ['Listening. Say the picture name. Transcription will begin after about 2.5 seconds of silence.', '聞き取り中です。画像名を話してください。約2.5秒間話さないと自動的に文字に変換されます。', '듣고 있습니다. 그림 이름을 말하세요. 약 2.5초 동안 말이 없으면 자동으로 인식됩니다.'],
+      '請直接說出答案。停止說話約 3 秒後會自動結束並辨識，不需要按停止；單次最長 25 秒。': ['Speak your answer naturally. Recording will stop and transcribe automatically after about 3 seconds of silence. You do not need to press Stop. Maximum recording time: 25 seconds.', 'そのまま回答を話してください。約3秒間話さないと録音が自動終了し、文字に変換されます。「停止」を押す必要はありません。録音は最長25秒です。', '답변을 자연스럽게 말하세요. 약 3초 동안 말이 없으면 녹음이 자동 종료되고 인식됩니다. 중지 버튼을 누를 필요가 없습니다. 최대 녹음 시간은 25초입니다.'],
+      '正在聆聽，請開始說話。此裝置會在最長 25 秒後自動辨識。': ['Listening. Start speaking. This device will transcribe automatically within 25 seconds.', '聞き取り中です。話し始めてください。この端末では最長25秒以内に自動的に文字に変換されます。', '듣고 있습니다. 말하기를 시작하세요. 이 기기는 최대 25초 이내에 자동으로 인식합니다.'],
+      '錄音已開始。此裝置暫時無法偵測停頓，最長 25 秒會自動結束；請自然說出完整答案。': ['Recording has started. This device cannot currently detect pauses, so recording will stop automatically after 25 seconds. Please say your complete answer naturally.', '録音を開始しました。この端末では現在、無音状態を検出できないため、25秒後に自動終了します。回答を自然に最後まで話してください。', '녹음이 시작되었습니다. 이 기기는 현재 말의 멈춤을 감지할 수 없어 25초 후 자동 종료됩니다. 답변 전체를 자연스럽게 말하세요.'],
+      '已達單次錄音上限，正在自動辨識…': ['The recording time limit has been reached. Transcribing automatically…', '1回の録音時間の上限に達しました。自動的に文字に変換しています…', '1회 녹음 시간 제한에 도달했습니다. 자동으로 인식하고 있습니다…'],
+      '錄音無法開始。請確認瀏覽器已允許麥克風，再試一次。': ['Recording could not start. Make sure your browser allows microphone access, then try again.', '録音を開始できませんでした。ブラウザーでマイクの使用が許可されていることを確認し、もう一度お試しください。', '녹음을 시작할 수 없습니다. 브라우저에서 마이크 접근이 허용되어 있는지 확인한 후 다시 시도하세요.'],
+      '錄音完成，正在轉成繁體中文文字，請稍候…': ['Recording complete. Transcribing the Mandarin speech. Please wait…', '録音が完了しました。標準中国語の音声を文字に変換しています。しばらくお待ちください…', '녹음이 완료되었습니다. 표준 중국어 음성을 텍스트로 변환하고 있습니다. 잠시 기다려 주세요…'],
+      '錄音停止失敗，請再試一次。': ['Could not stop the recording. Please try again.', '録音を停止できませんでした。もう一度お試しください。', '녹음을 중지하지 못했습니다. 다시 시도하세요.'],
+      '正在辨識國語，請稍候；完成後會填入答案，不會自動提交。': ['Transcribing Mandarin. Please wait. Your answer will be filled in automatically and will not be submitted.', '標準中国語を文字に変換しています。しばらくお待ちください。回答欄に自動入力されますが、自動送信はされません。', '표준 중국어를 인식하고 있습니다. 잠시 기다려 주세요. 답변란에 자동 입력되며 자동 제출되지는 않습니다.'],
+      '正在辨識國語，完成後會先填入目前欄位，不會自動送出或儲存。': ['Transcribing Mandarin. The result will be entered in the current field and will not be submitted or saved automatically.', '標準中国語を文字に変換しています。完了後、現在の入力欄に入力されます。自動送信・保存はされません。', '표준 중국어를 인식하고 있습니다. 완료 후 현재 입력란에 입력되며 자동 제출 또는 저장되지 않습니다.'],
+      '錄音資料讀取失敗，請再試一次。': ['Could not read the recording data. Please try again.', '録音データを読み込めませんでした。もう一度お試しください。', '녹음 데이터를 읽을 수 없습니다. 다시 시도하세요.'],
+      '錄音資料格式不正確，請重新錄音。': ['The recording data format is invalid. Please record again.', '録音データの形式が正しくありません。もう一度録音してください。', '녹음 데이터 형식이 올바르지 않습니다. 다시 녹음하세요.'],
+      '語音辨識後端尚未連線。請確認正式網站已載入後臺橋接，再重新整理頁面。': ['The speech-recognition service is not connected. Make sure the live website has loaded the backend bridge, then refresh the page.', '音声認識サービスに接続されていません。正式サイトでバックエンドブリッジが読み込まれていることを確認し、ページを再読み込みしてください。', '음성 인식 서비스가 연결되지 않았습니다. 공식 웹사이트에서 백엔드 브리지가 로드되었는지 확인한 후 페이지를 새로고침하세요.'],
+      '語音辨識等待時間過長，請稍後再試；也可以直接輸入文字。': ['Speech recognition is taking too long. Please try again later or type your answer.', '音声認識に時間がかかりすぎています。しばらくしてから再試行するか、回答を直接入力してください。', '음성 인식 시간이 너무 오래 걸립니다. 나중에 다시 시도하거나 답변을 직접 입력하세요.'],
+      '沒有辨識到清楚的內容，請再試一次。': ['No clear speech was recognized. Please try again.', '明瞭な内容を認識できませんでした。もう一度お試しください。', '명확한 내용을 인식하지 못했습니다. 다시 시도하세요.'],
+      '辨識結果不符合這一題的格式，請再說一次，或直接輸入答案。': ['The recognized response does not match the required format. Please try again or type your answer.', '認識結果がこの問題の形式と一致しません。もう一度話すか、回答を直接入力してください。', '인식된 응답이 문항 형식과 일치하지 않습니다. 다시 말하거나 답변을 직접 입력하세요.'],
+      '沒有辨識到十二生肖之一，請再說一次生肖名稱，或直接輸入答案。': ['A Chinese zodiac animal was not recognized. Please say the animal name again or type your answer.', '十二支を認識できませんでした。動物名をもう一度話すか、回答を直接入力してください。', '십이지 동물을 인식하지 못했습니다. 동물 이름을 다시 말하거나 답변을 직접 입력하세요.'],
+      '沒有辨識到可確認的星期，請再說一次，例如「星期一」，或直接輸入答案。': ['A valid day of the week was not recognized. Please say it again, for example “Monday,” or type your answer.', '曜日を認識できませんでした。「月曜日」のようにもう一度話すか、回答を直接入力してください。', '요일을 인식하지 못했습니다. “월요일”처럼 다시 말하거나 답변을 직접 입력하세요.'],
+      '沒有辨識到 1 至 12 的有效月份，請再說一次，或直接輸入答案。': ['A valid month from 1 to 12 was not recognized. Please say it again or type the number.', '1～12の有効な月を認識できませんでした。もう一度話すか、数字を入力してください。', '1부터 12까지의 유효한 월을 인식하지 못했습니다. 다시 말하거나 숫자를 입력하세요.'],
+      '辨識日期超出目前日曆可用範圍，請再說一次，或直接輸入答案。': ['The recognized date is outside the valid range for the selected calendar. Please try again or enter the number.', '認識した日付が選択した暦の有効範囲外です。もう一度話すか、数字を入力してください。', '인식된 날짜가 선택한 달력의 유효 범위를 벗어났습니다. 다시 말하거나 숫자를 입력하세요.'],
+      '沒有辨識到有效年份，請再說一次，或直接輸入答案。': ['A valid year was not recognized. Please try again or enter the number.', '有効な年を認識できませんでした。もう一度話すか、数字を入力してください。', '유효한 연도를 인식하지 못했습니다. 다시 말하거나 숫자를 입력하세요.'],
+      '語音辨識服務連線失敗。': ['The speech-recognition service connection failed.', '音声認識サービスへの接続に失敗しました。', '음성 인식 서비스 연결에 실패했습니다.'],
+      '無法連接語音辨識後端，請重新整理頁面後再試。': ['Could not connect to the speech-recognition service. Refresh the page and try again.', '音声認識バックエンドに接続できません。ページを再読み込みして、もう一度お試しください。', '음성 인식 백엔드에 연결할 수 없습니다. 페이지를 새로고침한 후 다시 시도하세요.'],
+      '已停止語音輸入。': ['Voice input stopped.', '音声入力を停止しました。', '음성 입력이 중지되었습니다.'],
+      '已離開此作答頁，錄音已停止。': ['You left this response page. Recording has stopped.', '回答ページを離れたため、録音を停止しました。', '응답 페이지를 떠나 녹음이 중지되었습니다.'],
+      '輸入欄位已切換，語音輸入已停止。': ['The input field changed. Voice input has stopped.', '入力欄が切り替わったため、音声入力を停止しました。', '입력란이 변경되어 음성 입력이 중지되었습니다.'],
+      '已切換非國語模式，國語語音輸入已停止。': ['The question-audio mode changed. Mandarin voice input has stopped.', '問題音声モードが切り替わったため、標準中国語の音声入力を停止しました。', '문항 음성 모드가 변경되어 표준 중국어 음성 입력이 중지되었습니다.'],
+      '語音輸入目前僅提供國語模式。': ['Voice input is currently available only in Mandarin mode.', '音声入力は現在、標準中国語モードでのみ利用できます。', '음성 입력은 현재 표준 중국어 모드에서만 사용할 수 있습니다.'],
+      '另一筆語音仍在處理中，請稍候完成後再試。': ['Another voice input is still being processed. Please wait and try again.', '別の音声入力を処理中です。完了するまでお待ちになり、もう一度お試しください。', '다른 음성 입력을 처리 중입니다. 완료될 때까지 기다린 후 다시 시도하세요.'],
+      '請允許此網站使用麥克風。': ['Please allow this website to use your microphone.', 'このウェブサイトでマイクの使用を許可してください。', '이 웹사이트에서 마이크 사용을 허용하세요.'],
+      '請輸入有效月份，例如：3、March、三月或3월。': ['Enter a valid month number from 1 to 12 (for example, 3).', '1～12の有効な月を数字で入力してください（例：3）。', '1부터 12까지의 유효한 월을 숫자로 입력하세요(예: 3).'],
+      '請輸入有效日期，例如：17、17th、十七日或십칠일。': ['Enter a valid date using digits (for example, 17).', '有効な日付を数字で入力してください（例：17）。', '유효한 날짜를 숫자로 입력하세요(예: 17).']
+    });
+  }
+
+  // Refresh already-rendered text once; later dynamic updates are translated by their existing observers/helpers.
+  if (typeof window.applyExamDisplayLanguage === 'function') {
+    window.applyExamDisplayLanguage();
+  } else if (document.body && typeof window.translateExamNode === 'function') {
+    window.translateExamNode(document.body);
+  }
 })();
 </script>
 
