@@ -1352,6 +1352,98 @@
 
     .hidden { display: none !important; }
   </style>
+<!-- GitHub Pages -> Cloudflare Worker -> Apps Script bridge.
+     Keep the native Apps Script google.script.run untouched when available. -->
+<script id="draw-connect-backend-bridge">
+(function () {
+  'use strict';
+
+  if (window.google && window.google.script && window.google.script.run) {
+    console.info('[Draw & Connect] Native Apps Script runner detected; keeping it unchanged.');
+    window.__DRAW_CONNECT_BACKEND_BRIDGE__ = 'native';
+    return;
+  }
+
+  // Reuse the platform's deployed backend Worker. The secret stays in Worker
+  // / Apps Script Script Properties and is never exposed in this HTML file.
+  var BACKEND_API_URL = 'https://senior-cognitive-backend.e141316.workers.dev';
+
+  function makeRunner(successHandler, failureHandler, userObject) {
+    var runnerCore = {
+      withSuccessHandler: function (handler) {
+        return makeRunner(typeof handler === 'function' ? handler : null, failureHandler, userObject);
+      },
+      withFailureHandler: function (handler) {
+        return makeRunner(successHandler, typeof handler === 'function' ? handler : null, userObject);
+      },
+      withUserObject: function (object) {
+        return makeRunner(successHandler, failureHandler, object);
+      }
+    };
+
+    return new Proxy(runnerCore, {
+      get: function (target, property) {
+        if (property === 'then') return undefined;
+        if (Object.prototype.hasOwnProperty.call(target, property)) return target[property];
+        if (typeof property !== 'string' || property.charAt(0) === '_') return undefined;
+
+        return function () {
+          var args = Array.prototype.slice.call(arguments);
+          fetch(BACKEND_API_URL, {
+            method: 'POST',
+            mode: 'cors',
+            credentials: 'omit',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: property, args: args })
+          })
+            .then(function (response) {
+              return response.text().then(function (rawText) {
+                var data;
+                try {
+                  data = JSON.parse(rawText);
+                } catch (parseError) {
+                  throw new Error('Backend returned an invalid response (HTTP ' + response.status + ').');
+                }
+
+                if (!response.ok || (data && data.__transportError) || (data && data.ok === false)) {
+                  var error = new Error(String(data && data.message || ('Backend request failed (HTTP ' + response.status + ').')));
+                  error.errorCode = String(data && data.errorCode || 'BACKEND_TRANSPORT_ERROR');
+                  error.httpStatus = response.status;
+                  throw error;
+                }
+
+                // Accept either the Worker-unwrapped result or the Apps Script
+                // doPost envelope { ok: true, result: ... }.
+                if (data && data.ok === true && Object.prototype.hasOwnProperty.call(data, 'result')) {
+                  return data.result;
+                }
+                return data;
+              });
+            })
+            .then(function (result) {
+              if (successHandler) successHandler(result, userObject);
+            })
+            .catch(function (error) {
+              if (failureHandler) failureHandler(error, userObject);
+              else console.error('[Draw & Connect backend] ' + property + ' failed:', error);
+            });
+
+          return runnerCore;
+        };
+      }
+    });
+  }
+
+  // Provide only the Apps Script-compatible surface used by this game.
+  // Do not overwrite an existing google namespace.
+  window.google = window.google || {};
+  window.google.script = window.google.script || {};
+  window.google.script.run = makeRunner(null, null, null);
+  window.__DRAW_CONNECT_BACKEND_BRIDGE__ = 'worker';
+  console.info('[Draw & Connect] GitHub Pages backend bridge ready.');
+})();
+</script>
+
 </head>
 <body>
 
@@ -3367,14 +3459,15 @@
       const hands = getHandsFromHistory(stage);
       const handDataJson = JSON.stringify(hands);
 
-      if (!(window.google && google.script && google.script.run)) {
-        alert('目前不是從 Apps Script 網頁應用程式開啟，無法呼叫 AI 評分。');
+      const scriptRunner = window.google && window.google.script && window.google.script.run;
+      if (!scriptRunner) {
+        alert('後端連線尚未就緒，無法呼叫 AI 評分。請重新整理頁面；若問題持續，請聯繫管理員檢查後端橋接部署。');
         nextBtn.disabled = false;
         nextBtn.textContent = t('btn.submit');
         return;
       }
 
-      google.script.run
+      scriptRunner
         .withSuccessHandler(function(data) {
           nextBtn.disabled = false;
           nextBtn.textContent = t('btn.submit');
