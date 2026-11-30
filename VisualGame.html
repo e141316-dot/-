@@ -3441,16 +3441,20 @@
     }
 
     function executeSubmission() {
-      const tempCanvas = document.createElement('canvas');
-      tempCanvas.width = 600;
-      tempCanvas.height = 600;
-      const tempCtx = tempCanvas.getContext('2d');
-      tempCtx.fillStyle = '#ffffff';
-      tempCtx.fillRect(0, 0, 600, 600);
-      // 將高解析度主畫布完整縮放回評分使用的 600×600 圖片，避免只截取左上角。
-      tempCtx.drawImage(canvas, 0, 0, 600, 600);
+      // 第三關只使用原本的指針座標計分，不必建立或上傳圖片；
+      // 第一、二、四關維持 600×600 無損 PNG，確保 AI 判讀品質。
+      let dataUrl = '';
+      if (stage !== 2) {
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = 600;
+        tempCanvas.height = 600;
+        const tempCtx = tempCanvas.getContext('2d');
+        tempCtx.fillStyle = '#ffffff';
+        tempCtx.fillRect(0, 0, 600, 600);
+        tempCtx.drawImage(canvas, 0, 0, 600, 600);
+        dataUrl = tempCanvas.toDataURL('image/png');
+      }
 
-      const dataUrl = tempCanvas.toDataURL('image/png');
       const nextBtn = $('next');
       if (nextBtn.disabled) return;
       nextBtn.disabled = true;
