@@ -11454,7 +11454,23 @@ function requestHakkaAudioFromOriginalApi(text, activeAccent, requestId, current
     var testDate=examState.p1.testDate||(answers[0]&&answers[0].testDate)||'';
     if(testDate){
       var d=new Date(testDate+'T00:00:00');
-      var dateText=isNaN(d.getTime())?testDate:(d.getFullYear()+' 年 '+String(d.getMonth()+1).padStart(2,'0')+' 月 '+String(d.getDate()).padStart(2,'0')+' 日');
+      var dateText = testDate;
+      if (!isNaN(d.getTime())) {
+        var dateYear = d.getFullYear();
+        var dateMonth = d.getMonth() + 1;
+        var dateDay = d.getDate();
+        var displayLang = (typeof EXAM_DISPLAY_LANG !== 'undefined' && EXAM_DISPLAY_LANG) || 'zh-TW';
+        if (displayLang === 'en') {
+          var englishMonths = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+          dateText = englishMonths[dateMonth - 1] + ' ' + dateDay + ', ' + dateYear;
+        } else if (displayLang === 'ja') {
+          dateText = dateYear + '年' + dateMonth + '月' + dateDay + '日';
+        } else if (displayLang === 'ko') {
+          dateText = dateYear + '년 ' + dateMonth + '월 ' + dateDay + '일';
+        } else {
+          dateText = dateYear + ' 年 ' + String(dateMonth).padStart(2,'0') + ' 月 ' + String(dateDay).padStart(2,'0') + ' 日';
+        }
+      }
       p1.appendChild(makeEl('div','detail-date',translateExamDisplayText('測驗日期：')+dateText));
     }
     answers.forEach(function(item,i){
@@ -18487,6 +18503,127 @@ if (typeof EXAM_TEXT_TRANSLATIONS !== 'undefined') {
       scheduleApply();
     }, 80);
   });
+})();
+</script>
+
+
+
+<script id="final-result-page-i18n-hardening">
+/*
+ * Final result-page translation hardening.
+ * Fixes runtime-generated phrases whose full dynamic text did not match the
+ * legacy translation patterns. Does not translate or alter user-entered data.
+ */
+(function () {
+  'use strict';
+  if (typeof window === 'undefined') return;
+
+  var previousTranslate = window.translateExamDisplayText ||
+    (typeof translateExamDisplayText === 'function' ? translateExamDisplayText : null);
+  if (typeof previousTranslate !== 'function') return;
+
+  function getDisplayLanguage() {
+    return (typeof EXAM_DISPLAY_LANG !== 'undefined' && EXAM_DISPLAY_LANG) ||
+      window.EXAM_DISPLAY_LANG || 'zh-TW';
+  }
+
+  function preserveWhitespace(original, translated) {
+    var leading = (original.match(/^\s*/) || [''])[0];
+    var trailing = (original.match(/\s*$/) || [''])[0];
+    return leading + translated + trailing;
+  }
+
+  function finalResultTranslate(value) {
+    var original = String(value == null ? '' : value);
+    var trimmed = original.trim();
+    var language = getDisplayLanguage();
+    if (!trimmed || language === 'zh-TW') return previousTranslate(original);
+
+    var index = language === 'en' ? 0 : language === 'ja' ? 1 : 2;
+    var match;
+
+    // Home-practice first-stage score line (the prior rule only covered the
+    // staff-assisted wording, so this exact live phrase escaped translation).
+    if ((match = trimmed.match(/^前四題得分：\s*(\d+)\s*\/\s*4；第五題未經現場核對，不列入正式對錯判定。$/))) {
+      var score = match[1];
+      var translations = [
+        'Score for the first four questions: ' + score + ' / 4; Question 5 was not verified on site and is excluded from the official result.',
+        '最初の4問の得点：' + score + ' / 4。第5問は現地確認されていないため、正式な結果には含まれません。',
+        '앞의 4문항 점수: ' + score + ' / 4. 5번 문항은 현장 확인을 거치지 않아 공식 결과에서 제외됩니다.'
+      ];
+      return preserveWhitespace(original, translations[index]);
+    }
+
+    // Staff-assisted variation is handled explicitly as well, so both paths
+    // use the same dependable result-page translation layer.
+    if ((match = trimmed.match(/^前四題得分：\s*(\d+)\s*\/\s*4；第五題地點待人工核對，不列入計分。$/))) {
+      var staffScore = match[1];
+      var staffTranslations = [
+        'Score for the first four questions: ' + staffScore + ' / 4; Question 5 (location) is pending staff review and is not scored.',
+        '最初の4問の得点：' + staffScore + ' / 4。第5問（場所）は担当者による確認待ちのため、採点対象外です。',
+        '앞의 4문항 점수: ' + staffScore + ' / 4. 5번 문항(장소)은 담당자 확인 대기 중이며 채점되지 않습니다.'
+      ];
+      return preserveWhitespace(original, staffTranslations[index]);
+    }
+
+    // Full Question 5 badges used inside the expanded response details.
+    var fixedLabels = {
+      '第 5 題未經現場核對（不列入正式對錯判定）': [
+        'Question 5 not verified on site (excluded from the official correctness decision)',
+        '第5問：現地確認なし（正式な正誤判定には含まれません）',
+        '5번 문항 현장 확인 미완료(공식 정오 판정에서 제외)'
+      ],
+      '第 5 題待人工核對（不列入計分）': [
+        'Question 5 pending staff review (not scored)',
+        '第5問：担当者による確認待ち（採点対象外）',
+        '5번 문항 담당자 확인 대기(채점 제외)'
+      ],
+      '地點已由施測人員確認（不列入計分）': [
+        'Location verified by assessment staff (not scored)',
+        '場所は検査担当者が確認済み（採点対象外）',
+        '장소는 검사 담당자가 확인함(채점 제외)'
+      ],
+      '地點未獲施測人員確認（不列入計分）': [
+        'Location was not verified by assessment staff (not scored)',
+        '場所は検査担当者による確認ができませんでした（採点対象外）',
+        '장소가 검사 담당자에 의해 확인되지 않음(채점 제외)'
+      ]
+    };
+    if (fixedLabels[trimmed]) return preserveWhitespace(original, fixedLabels[trimmed][index]);
+
+    // Defensive format support if an older result renderer still combines an
+    // already-translated date label with Chinese date units in the same node.
+    if ((match = trimmed.match(/^(?:Test date|Assessment date):\s*(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日$/))) {
+      var y = Number(match[1]), mo = Number(match[2]), day = Number(match[3]);
+      var fallbackDates = [
+        'Test date: ' + ['January','February','March','April','May','June','July','August','September','October','November','December'][mo - 1] + ' ' + day + ', ' + y,
+        '検査日：' + y + '年' + mo + '月' + day + '日',
+        '검사 날짜: ' + y + '년 ' + mo + '월 ' + day + '일'
+      ];
+      if (mo >= 1 && mo <= 12 && day >= 1 && day <= 31) {
+        return preserveWhitespace(original, fallbackDates[index]);
+      }
+    }
+
+    return previousTranslate(original);
+  }
+
+  window.translateExamDisplayText = finalResultTranslate;
+  // The legacy scripts call the global function by its unqualified name too.
+  try { translateExamDisplayText = finalResultTranslate; } catch (assignmentError) {}
+
+  // Update already-rendered result details if the language patch is loaded
+  // after the result panel has been constructed.
+  function refreshResultDetails() {
+    var result = document.getElementById('step-result');
+    if (!result) return;
+    if (typeof translateExamNode === 'function') translateExamNode(result);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', refreshResultDetails, { once: true });
+  } else {
+    refreshResultDetails();
+  }
 })();
 </script>
 
